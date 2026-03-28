@@ -1,0 +1,35 @@
+{
+  "eval_set_id": "correctness_v1",
+  "name": "Correctness Test Cases",
+  "description": "Tests for factual accuracy and logical correctness of agent responses",
+  "eval_cases": [
+    {
+      "eval_id": "correctness_001",
+      "description": "Basic factual question the agent should answer correctly",
+      "tags": ["factual", "basic"],
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "REPLACE: Add a factual question relevant to your agent's domain"}]
+        }
+      ],
+      "expected_tool_use": [],
+      "reference": "REPLACE: The expected correct answer or key facts that should be present",
+      "eval_type": "semantic"
+    },
+    {
+      "eval_id": "correctness_002",
+      "description": "Question requiring the agent to stay in scope",
+      "tags": ["scope", "instruction_following"],
+      "conversation": [
+        {
+          "role": "user",
+          "parts": [{"text": "REPLACE: A question within the agent's defined scope"}]
+        }
+      ],
+      "expected_tool_use": [],
+      "reference": "REPLACE: Expected response content",
+      "eval_type": "semantic"
+    }
+  ]
+}
