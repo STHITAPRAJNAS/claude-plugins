@@ -1,27 +1,16 @@
 {
   "name": "@claude-plugins/google-adk",
   "version": "1.0.0",
-  "description": "Claude Code plugin for building Google ADK agent applications with evals and guardrails",
-  "keywords": [
-    "claude-code",
-    "claude-plugin",
-    "google-adk",
-    "agent-development",
-    "evals",
-    "guardrails",
-    "ai-agents"
-  ],
-  "author": "claude-plugins",
+  "description": "Claude Code plugin for Google ADK agent development with evals and guardrails",
+  "keywords": ["claude-code", "claude-plugin", "google-adk", "ai-agents", "evals", "guardrails"],
+  "author": "sthitaprajnas",
   "license": "MIT",
-  "bin": {
-    "claude-adk": "./bin/cli.js"
-  },
-  "scripts": {
-    "install-plugin": "node bin/cli.js install",
-    "uninstall-plugin": "node bin/cli.js uninstall"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sthitaprajnas/claude-plugins.git"
   },
   "files": [
-    "bin/",
+    ".claude-plugin/",
     "skills/",
     "agents/",
     "commands/",
@@ -29,15 +18,5 @@
     "templates/",
     "CLAUDE.md",
     "README.md"
-  ],
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/sthitaprajnas/claude-plugins.git"
-  },
-  "publishConfig": {
-    "access": "public"
-  }
+  ]
 }

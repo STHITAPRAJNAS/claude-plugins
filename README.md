@@ -15,30 +15,32 @@ Includes skills, subagents, slash commands, hooks, and starter templates for:
 
 ## Installation
 
-### Project-level (recommended)
-```bash
-npx @claude-plugins/google-adk install
+Claude Code has a native plugin system — no npm installer needed.
+
+### Step 1: Add the marketplace (once per machine)
+```
+/plugin marketplace add sthitaprajnas/claude-plugins
 ```
 
-### Global (available in all projects)
-```bash
-npx @claude-plugins/google-adk install --global
+### Step 2: Install the plugin
+```
+/plugin install google-adk@sthitaprajnas
 ```
 
-### Enterprise (via internal registry)
-```bash
-# If your org mirrors npm packages:
-npm set registry https://your-registry.company.com
-npx @claude-plugins/google-adk install
+### Enterprise (private Git server)
+```
+/plugin marketplace add https://git.company.com/ai-platform/claude-plugins
+/plugin install google-adk@ai-platform
+```
 
-# Or install from git directly:
-npx github:sthitaprajnas/claude-plugins install
+### Direct install (no marketplace)
+```
+/plugin install https://github.com/sthitaprajnas/claude-plugins
 ```
 
 ### Uninstall
-```bash
-npx @claude-plugins/google-adk uninstall
-npx @claude-plugins/google-adk uninstall --global
+```
+/plugin uninstall google-adk
 ```
 
 ---
@@ -120,14 +122,17 @@ Skills are injected into Claude's context when you reference them:
 ## Quick Start
 
 ```bash
-# 1. Install plugin
-npx @claude-plugins/google-adk install
-
-# 2. Start a new project
+# 1. Start a new project
 mkdir my-agent && cd my-agent
 claude  # Opens Claude Code
+```
 
-# 3. In Claude Code:
+```
+# 2. In Claude Code — install plugin (first time only):
+/plugin marketplace add sthitaprajnas/claude-plugins
+/plugin install google-adk@sthitaprajnas
+
+# 3. Scaffold your agent:
 # /new-agent
 
 # 4. Set up environment

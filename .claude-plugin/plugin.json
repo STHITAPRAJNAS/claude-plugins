@@ -1,0 +1,13 @@
+{
+  "name": "google-adk",
+  "description": "Build production-grade Google ADK agent applications with evals and guardrails. Includes skills for ADK development, A2A protocol, FastAPI serving, session/memory services, and authentication. Provides subagents for architecture design, code generation, evaluation, and security review.",
+  "version": "1.0.0",
+  "author": "sthitaprajnas",
+  "keywords": ["google-adk", "ai-agents", "evals", "guardrails", "a2a", "vertex-ai"],
+  "components": {
+    "skills": ["skills/"],
+    "agents": ["agents/"],
+    "commands": ["commands/"],
+    "hooks": ["hooks/settings-hooks.json"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "sthitaprajnas",
+  "description": "Claude Code plugins for enterprise AI agent development",
+  "plugins": [
+    {
+      "name": "google-adk",
+      "description": "Build production-grade Google ADK agent applications with evals, guardrails, A2A protocol, FastAPI serving, session/memory services, and authentication.",
+      "path": ".",
+      "version": "1.0.0",
+      "keywords": ["google-adk", "ai-agents", "evals", "guardrails", "vertex-ai"]
+    }
+  ]
+}
