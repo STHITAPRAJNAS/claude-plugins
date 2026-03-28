@@ -9,6 +9,21 @@ This project uses the **@claude-plugins/google-adk** plugin. You are working on 
 - **Eval Framework**: ADK built-in evals + custom LLM-as-judge
 - **Guardrails**: Input/output validation via ADK callbacks + Vertex AI guardrails
 
+## Code Standards
+
+All Python code in this project must comply with the `adk-code-standards` skill. Key rules:
+- Python 3.11+, `X | Y` union syntax, `list[T]` generics
+- Full type annotations on all functions
+- Pydantic models with `Field(description=...)` for all tool I/O
+- Structured logging only — `logger.info("msg", extra={...})`, never f-string log messages or `print()`
+- `async def` + `httpx` for all I/O — no `requests`, no `time.sleep`
+- Specific exception handling — never bare `except:`
+- All ADK callbacks must match exact signatures or they are silently ignored
+- `output_key` required on every sub-agent in a pipeline
+- Full model IDs only — `"gemini-2.0-flash"`, never `"gemini-pro"`
+
+Run before committing: `ruff check . --fix && ruff format . && mypy agents/ tools/ guardrails/`
+
 ## Development Standards
 
 ### Agent Architecture
@@ -68,6 +83,12 @@ project/
 └── CLAUDE.md
 ```
 
+## Architecture Decision Records (ADRs)
+
+Use `/create-adr` to generate ADRs for your agent. ADRs live in `docs/adr/` and document every significant architectural decision — framework choice, agent pattern, model selection, guardrail strategy, deployment target, etc.
+
+The `adk-adr` skill covers 10 decision areas specific to ADK agent applications.
+
 ## Advanced Patterns
 
 Use the `adk-advanced` skill for:
@@ -86,6 +107,7 @@ Use the `adk-advanced` skill for:
 | `/add-guardrail` | Add a new input or output guardrail with tests |
 | `/adk-deploy` | Deploy agent to Vertex AI Agent Engine |
 | `/adk-review` | Full architecture + security review |
+| `/create-adr` | Create Architecture Decision Records from your requirements |
 
 ## Available Subagents
 
