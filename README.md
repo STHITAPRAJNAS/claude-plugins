@@ -117,6 +117,7 @@ Skills are injected into Claude's context when you reference them:
 | `adk-guardrails` | Input/output/tool callbacks, PII redaction, safety filters |
 | `adk-deploy` | Vertex AI Agent Engine, Cloud Run, Dockerfile, IAM |
 | `adk-advanced` | A2A server/client, `get_fast_api_app`, session/memory services, auth |
+| `adk-production` | Cost management, audit logging, multi-tenancy, rollback, SLO, secrets |
 | `adk-adr` | Architecture Decision Records for 10 key ADK decision areas |
 | `adk-code-standards` | Python 3.11+ standards + ADK formatting conventions enforced project-wide |
 

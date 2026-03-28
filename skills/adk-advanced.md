@@ -220,6 +220,101 @@ class A2AClient:
         return FunctionTool(call_remote_agent)
 ```
 
+### A2A Resilience: Circuit Breaker + Timeout
+
+Remote agents can hang or become unavailable. Always wrap A2A calls with a timeout
+and implement a circuit breaker to prevent cascading failures.
+
+```python
+# a2a_client/resilient_client.py
+import asyncio
+import logging
+import time
+from enum import Enum
+from a2a_client.client import A2AClient, A2AClientConfig, RemoteAgentResponse
+
+logger = logging.getLogger(__name__)
+
+class CircuitState(Enum):
+    CLOSED = "closed"       # Normal — requests pass through
+    OPEN = "open"           # Failing — requests rejected immediately
+    HALF_OPEN = "half_open" # Testing — one request allowed through
+
+class ResilientA2AClient:
+    """A2A client with circuit breaker and per-call timeout."""
+
+    def __init__(
+        self,
+        config: A2AClientConfig,
+        call_timeout_seconds: float = 15.0,
+        failure_threshold: int = 5,    # open circuit after N failures
+        recovery_timeout_seconds: float = 30.0,
+    ):
+        self._client = A2AClient(config)
+        self._call_timeout = call_timeout_seconds
+        self._failure_threshold = failure_threshold
+        self._recovery_timeout = recovery_timeout_seconds
+        self._state = CircuitState.CLOSED
+        self._failure_count = 0
+        self._last_failure_time: float = 0
+
+    def _record_success(self) -> None:
+        self._failure_count = 0
+        self._state = CircuitState.CLOSED
+
+    def _record_failure(self) -> None:
+        self._failure_count += 1
+        self._last_failure_time = time.monotonic()
+        if self._failure_count >= self._failure_threshold:
+            logger.warning(
+                "A2A_CIRCUIT_OPENED",
+                extra={"agent_url": self._client.config.agent_url, "failures": self._failure_count},
+            )
+            self._state = CircuitState.OPEN
+
+    def _should_attempt(self) -> bool:
+        if self._state == CircuitState.CLOSED:
+            return True
+        if self._state == CircuitState.OPEN:
+            if time.monotonic() - self._last_failure_time > self._recovery_timeout:
+                self._state = CircuitState.HALF_OPEN
+                return True
+            return False
+        return True  # HALF_OPEN — allow one through
+
+    async def query(self, message: str, session_id: str | None = None) -> RemoteAgentResponse:
+        if not self._should_attempt():
+            logger.warning("A2A_CIRCUIT_BREAKER_REJECTED", extra={"state": self._state.value})
+            return RemoteAgentResponse(
+                text="Remote agent is temporarily unavailable. Please try again later.",
+                session_id=session_id or "",
+            )
+        try:
+            result = await asyncio.wait_for(
+                self._client.query(message, session_id),
+                timeout=self._call_timeout,
+            )
+            self._record_success()
+            return result
+        except asyncio.TimeoutError:
+            self._record_failure()
+            logger.error(
+                "A2A_CALL_TIMEOUT",
+                extra={"timeout_s": self._call_timeout, "agent": self._client.config.agent_url},
+            )
+            return RemoteAgentResponse(
+                text="Remote agent did not respond in time. Please try again.",
+                session_id=session_id or "",
+            )
+        except Exception as e:
+            self._record_failure()
+            logger.error("A2A_CALL_FAILED", extra={"error": str(e)})
+            return RemoteAgentResponse(
+                text="Remote agent encountered an error. Please try again later.",
+                session_id=session_id or "",
+            )
+```
+
 ### Using A2A Client as an ADK Tool
 
 ```python
@@ -262,13 +357,17 @@ load_dotenv()
 
 # Create a FastAPI app from your ADK agent
 app = get_fast_api_app(
-    agents_dir="agents",    # Directory containing your agent module
-    session_db_url=os.environ.get(
-        "SESSION_DB_URL",
-        "sqlite:///./sessions.db"  # SQLite for local dev
+    agents_dir="agents",          # Directory containing your agent module
+    session_service_uri=os.environ.get(
+        "SESSION_SERVICE_URI",
+        "sqlite+aiosqlite:///./sessions.db"  # SQLite for local dev
+        # PostgreSQL for production:
+        # "postgresql+asyncpg://user:pass@host/db"
+        # Omit for InMemory (dev only, no persistence)
     ),
     allow_origins=os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(","),
-    web=True,  # Enable the ADK web UI at /dev-ui
+    web=True,           # Enable the ADK web UI at /dev-ui (disable in production)
+    trace_to_cloud=False,  # Set True to send traces to Cloud Trace
 )
 
 # Add custom endpoints alongside ADK's built-in ones

@@ -16,21 +16,26 @@ from google.adk.cli.fast_api import get_fast_api_app  # noqa: E402
 _env = os.environ.get("APP_ENV", "local")
 
 if _env == "production":
-    _db_url = (
+    # PostgreSQL via asyncpg driver (required for async ADK sessions)
+    _session_uri = (
         f"postgresql+asyncpg://"
         f"{os.environ['DB_USER']}:{os.environ['DB_PASSWORD']}"
         f"@{os.environ['DB_HOST']}/{os.environ['DB_NAME']}"
     )
 elif _env == "staging":
-    _db_url = os.environ.get("DATABASE_URL", "sqlite:///./sessions_staging.db")
+    _session_uri = os.environ.get(
+        "SESSION_SERVICE_URI", "sqlite+aiosqlite:///./sessions_staging.db"
+    )
 else:
-    _db_url = "sqlite:///./sessions.db"
+    # SQLite with aiosqlite driver for async local dev
+    _session_uri = "sqlite+aiosqlite:///./sessions.db"
 
 app = get_fast_api_app(
     agents_dir="agents",
-    session_db_url=_db_url,
+    session_service_uri=_session_uri,   # was session_db_url in older ADK versions
     allow_origins=os.environ.get("ALLOWED_ORIGINS", "*").split(","),
-    web=(_env != "production"),  # Disable web UI in production
+    web=(_env != "production"),         # Disable web UI in production
+    trace_to_cloud=(_env == "production"),
 )
 
 # ── Custom endpoints (add your own below) ────────────────────────────────────

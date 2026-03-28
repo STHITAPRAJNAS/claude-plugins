@@ -47,7 +47,6 @@ Agent Response
 import re
 import logging
 from typing import Optional
-from google.adk.agents import LlmAgent
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.models import LlmResponse, LlmRequest
 from google.genai import types
@@ -240,9 +239,9 @@ def length_guardrail(
 ```python
 # guardrails/tool_guards.py
 import logging
-from typing import Optional
-from google.adk.tools import BaseTool
-from google.adk.agents.callback_context import ToolContext
+from typing import Any, Optional
+from google.adk.tools.base_tool import BaseTool
+from google.adk.tools.tool_context import ToolContext   # correct import path
 
 logger = logging.getLogger(__name__)
 
@@ -256,7 +255,7 @@ TOOL_RATE_LIMITS = {
 
 def tool_rate_limit_guardrail(
     tool: BaseTool,
-    tool_input: dict,
+    args: dict[str, Any],       # 'args', not 'tool_input'
     tool_context: ToolContext,
 ) -> Optional[dict]:
     """Prevent tool abuse by rate limiting per session."""
@@ -280,7 +279,7 @@ def tool_rate_limit_guardrail(
 
 def dangerous_action_guardrail(
     tool: BaseTool,
-    tool_input: dict,
+    args: dict[str, Any],
     tool_context: ToolContext,
 ) -> Optional[dict]:
     """Block dangerous tool operations."""
@@ -291,7 +290,7 @@ def dangerous_action_guardrail(
     }
 
     blocked = BLOCKED_TOOL_ACTIONS.get(tool.name, [])
-    input_str = str(tool_input)
+    input_str = str(args)
 
     for pattern in blocked:
         if pattern in input_str:
@@ -301,6 +300,24 @@ def dangerous_action_guardrail(
             )
             return {"error": f"This operation is not permitted: {pattern}"}
 
+    return None
+
+
+def tool_output_sanitizer(
+    tool: BaseTool,
+    args: dict[str, Any],
+    tool_context: ToolContext,
+    tool_response: dict,            # 4th param — actual tool result (after_tool_callback only)
+) -> Optional[dict]:
+    """Sanitize tool output before it's returned to the agent.
+
+    NOTE: after_tool_callback takes a 4th positional parameter `tool_response`
+    (the actual tool result). Return None to keep it unchanged, or return a
+    new dict to replace it.
+    """
+    if "password" in str(tool_response).lower():
+        logger.warning("TOOL_OUTPUT_CREDENTIAL_SCRUBBED", extra={"tool": tool.name})
+        return {"error": "Tool response contained sensitive data and was blocked."}
     return None
 ```
 

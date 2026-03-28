@@ -268,31 +268,43 @@ async def web_search(input: SearchInput) -> SearchOutput:
 **Exact signatures** — ADK silently ignores callbacks with wrong signatures:
 
 ```python
+from typing import Any
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.models import LlmRequest, LlmResponse
-from google.adk.tools import BaseTool
-from google.adk.agents.callback_context import ToolContext
+from google.adk.tools.base_tool import BaseTool
+from google.adk.tools.tool_context import ToolContext   # NOT callback_context
 
-# Input guardrail
+# before_model_callback — blocks or modifies input before the LLM call
 def input_guard(
     callback_context: CallbackContext,   # MUST be first
     llm_request: LlmRequest,             # MUST be second
-) -> LlmResponse | None:                 # None = continue; LlmResponse = short-circuit
+) -> LlmResponse | None:                 # None = proceed; LlmResponse = skip LLM
     ...
 
-# Output guardrail
+# after_model_callback — filters or modifies the LLM response
+# Second param is LlmResponse (not LlmRequest!)
 def output_guard(
     callback_context: CallbackContext,
-    llm_response: LlmResponse,
-) -> LlmResponse | None:
+    llm_response: LlmResponse,           # receives the model's response
+) -> LlmResponse | None:                 # None = use as-is; LlmResponse = replace
     ...
 
-# Tool guard
-def tool_guard(
+# before_tool_callback — intercepts tool calls before execution
+def before_tool_guard(
     tool: BaseTool,
-    tool_input: dict,
+    args: dict[str, Any],                # 'args', not 'tool_input'
     tool_context: ToolContext,
-) -> dict | None:                        # None = allow; dict = override response
+) -> dict | None:                        # None = allow; dict = skip tool, use as result
+    ...
+
+# after_tool_callback — sanitizes tool output after execution
+# Takes a 4th positional parameter: the actual tool result
+def after_tool_guard(
+    tool: BaseTool,
+    args: dict[str, Any],
+    tool_context: ToolContext,
+    tool_response: dict,                 # 4th param — only present on after_tool_callback
+) -> dict | None:                        # None = use as-is; dict = replace result
     ...
 ```
 

@@ -89,6 +89,17 @@ Use `/create-adr` to generate ADRs for your agent. ADRs live in `docs/adr/` and 
 
 The `adk-adr` skill covers 10 decision areas specific to ADK agent applications.
 
+## Production Operations
+
+Use the `adk-production` skill for:
+- **Cost management** — token budgets, billing alerts, per-user rate limits
+- **Audit logging** — compliance-grade audit trails, Cloud Logging setup, retention
+- **Multi-tenancy** — tenant-scoped session isolation, per-tenant quotas
+- **Rollback & canary** — Vertex AI rollback, Cloud Run traffic splitting
+- **SLO tracking** — latency/availability SLOs, Cloud Monitoring dashboards, alerts
+- **Secrets management** — Secret Manager integration, rotation policies
+- **Data residency** — regional deployment for GDPR/HIPAA compliance
+
 ## Advanced Patterns
 
 Use the `adk-advanced` skill for:
